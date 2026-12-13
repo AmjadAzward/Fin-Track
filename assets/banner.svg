@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 210" width="1000" height="210">
+<defs><linearGradient id="bg"><stop stop-color="#211b60"/><stop offset="1" stop-color="#6352eb"/></linearGradient></defs>
+<rect width="1000" height="210" rx="24" fill="url(#bg)"/>
+<g font-family="Arial,sans-serif" fill="white"><text x="56" y="102" font-size="72" font-weight="bold">FinTrack</text><text x="60" y="150" font-size="25">Personal finance for your desktop</text></g>
+<path d="M590 166L686 95 754 129 842 53 945 83" fill="none" stroke="#72f4d4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#ffbf78" stroke="#4738ad" stroke-width="5"><circle cx="686" cy="95" r="13"/><circle cx="754" cy="129" r="13"/><circle cx="842" cy="53" r="13"/></g></svg>

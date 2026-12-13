@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinTrack | Interactive demo</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fc;color:#191b39;font:16px system-ui}
+main,nav{max-width:1020px;margin:auto;padding:0 22px}
+header,section,dialog{background:white;border:1px solid #e4e6f1}
+nav,.row,b{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{height:80px}
+b{font-size:23px;letter-spacing:-1px}
+a,button{font:600 14px system-ui;color:#5145df;cursor:pointer;border:none;background:none;text-decoration:none}
+button.primary{background:#5145df;color:white;padding:13px 19px;border-radius:12px}
+h1{font-size:32px;letter-spacing:-1px;margin:0}
+p,small{color:#656983}
+p{margin:6px 0}
+main>.row{margin:35px 0 24px}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:20px}
+section,dialog{padding:26px;border-radius:20px}
+.hero{background:linear-gradient(120deg,#312593,#6758ee);color:white;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:0;bottom:0;width:50%}
+strong{display:block;font-size:42px;margin:8px 0 32px;letter-spacing:-1px}
+.hero span{display:inline-block;margin-right:26px;font-size:14px}
+.hero em{display:block;font:600 20px system-ui;margin-top:6px}
+h2{margin:0;font-size:19px}
+#ring{width:130px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+#ring:after{content:"";background:white;width:68%;aspect-ratio:1;border-radius:50%}
+#legend{flex:1;margin-left:10px;font-size:14px}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+#legend div{margin:10px 0}
+section:last-child{margin-top:20px}
+.entry{border-top:1px solid #eee;padding:14px 0}
+.entry span{flex:1;overflow-wrap:anywhere}
+.entry small{display:block;margin-top:3px}
+input,select{display:block;width:100%;padding:10px;margin:6px 0 16px;border:1px solid #ccd;border-radius:8px;font:inherit}
+dialog{width:360px;color:inherit}
+dialog::backdrop{background:#14143b77}
+@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:24px}section{padding:18px}.hero svg{opacity:.25}#ring{width:95px}main>.row{flex-wrap:wrap}}
+</style>
+<header><nav><b><img src="icon.svg" width="38" alt="">FinTrack</b><a href="https://github.com/AmjadAzward/Fin-Track#quick-start">Get desktop app ↗</a></nav></header>
+<main>
+<div class="row"><div><h1>Account overview</h1><p>Interactive demo · Changes reset on reload</p></div><button class="primary" onclick="editor.showModal()">+ Add transaction</button></div>
+<div class="grid">
+<section class="hero">Available balance<strong id="balance"></strong>
+<span>Income<em id="income"></em></span><span>Expenses<em id="expenses"></em></span>
+<svg viewBox="0 0 260 140" aria-hidden="true"><path d="M0 140L56 85 94 99 146 43 188 56 260 4V140" fill="#ffffff14" stroke="#ffffff45" stroke-width="3"/></svg>
+</section>
+<section><h2>Spending by category</h2><div class="row" style="margin-top:20px"><div id="ring"></div><div id="legend"></div></div></section>
+</div>
+<section><div class="row" style="margin-bottom:18px"><h2>Transactions</h2><button onclick="resetDemo()">Reset demo</button></div><div id="entries"></div></section>
+</main>
+<dialog id="editor"><form id="transaction">
+<h2>Add transaction</h2><p>Use sample data only.</p>
+<label>Description<input required maxlength="50" pattern=".*\S.*" id="description"></label>
+<label>Category<select id="category"></select></label>
+<label>Amount (USD)<input type="number" min=".01" max="99999999" step=".01" required id="amount"></label>
+<div class="row"><button type="button" onclick="editor.close()">Cancel</button><button class="primary">Save transaction</button></div>
+</form></dialog>
+<script>
+const colors={Housing:'#5846ed',Food:'#12b798',Travel:'#ff995b',Other:'#ed6097',Income:'#028063'}
+for(const name in colors) category.add(new Option(name,name))
+const money=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
+let rows
+function resetDemo(){
+ rows=[['Farmers market','Food',8250],['Design project','Income',125000],['Train pass','Travel',14500],['Apartment rent','Housing',120000],['Music subscription','Other',1500],['Groceries','Food',23650],['Salary','Income',420000]]
+ render()
+}
+function render(){
+ const sums={}
+ entries.replaceChildren()
+ for(const [title,type,value] of rows){
+  sums[type]=(sums[type]||0)+value
+  const row=document.createElement('div')
+  row.className='row entry'
+  row.innerHTML='<i></i><span></span><div></div>'
+  row.firstChild.style.background=colors[type]
+  const label=document.createElement('small')
+  label.textContent=type
+  row.children[1].append(title,label)
+  row.lastChild.textContent=(type==='Income'?'+':'−')+money(value)
+  if(type==='Income') row.lastChild.style.color=colors.Income
+  entries.append(row)
+ }
+ const total=Object.keys(colors).reduce((sum,k)=>sum+(k==='Income'?0:sums[k]||0),0)
+ income.textContent=money(sums.Income)
+ expenses.textContent=money(total)
+ balance.textContent=money(sums.Income-total)
+ let offset=0
+ const slices=[]
+ legend.replaceChildren()
+ for(const key in colors){
+  if(key==='Income') continue
+  const percent=100*sums[key]/total
+  slices.push(colors[key]+' '+offset+'% '+(offset+=percent)+'%')
+  legend.insertAdjacentHTML('beforeend','<div class="row"><span><i style="background:'+colors[key]+'"></i>'+key+'</span>'+percent.toFixed(1)+'%</div>')
+ }
+ ring.style.background='conic-gradient('+slices.join(',')+')'
+}
+transaction.onsubmit=event=>{
+ event.preventDefault()
+ rows.unshift([description.value.trim(),category.value,Math.round(amount.valueAsNumber*100)])
+ transaction.reset()
+ editor.close()
+ render()
+}
+resetDemo()
+</script></html>
